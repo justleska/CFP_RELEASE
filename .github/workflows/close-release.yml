@@ -1,0 +1,27 @@
+name: Close release 0.6.2a
+on:
+  schedule:
+    - cron: "0 10 25 12 *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          [ "$(date -u +%Y)" = "2026" ] || exit 0
+          cat > notes.md <<'EOF'
+          # The download window is now closed
+
+          This alpha build was available until 10:00z on 25 December 2026 and can no longer be downloaded.
+
+          Please report any issues or feedback directly to whoever sent you this build.
+
+          Thanks for testing!
+          EOF
+          gh release delete-asset 0.6.2a CoFrancePlus.dll --yes
+          gh release edit 0.6.2a --title "v0.6.2a - Download closed" --notes-file notes.md
